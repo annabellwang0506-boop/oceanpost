@@ -1,3 +1,5 @@
+> 🇨🇳 中文 · [🇬🇧 English](#english)
+
 # 🚢 OCEANPOST 远洋发稿台
 
 **把你已经写过的内容，变成 10 个海外平台上的新发布。**
@@ -83,6 +85,101 @@ AGENT 适配设置（语气 / 标签数 / 摘要优先 / 来源链接附注）
 - 各平台 API 政策以官方文档为准（本 README 标注核实于 2026-12，政策会变）
 - Reddit 免费档仅限非商业用途；商用需与 Reddit 签约
 - 本 MVP 为个人工作流工具；如需作为产品分发给他人使用，请逐一完成各平台的开发者审核
+
+## License
+
+MIT
+
+
+---
+
+<a id="english"></a>
+
+# 🚢 OCEANPOST — Ocean Publishing Desk
+
+**Turn the content you've already written into new posts across 10 international platforms.**
+
+Good content lives in silos: buried in your X timeline, your Substack archive, your YouTube descriptions — and every new platform demands you rewrite it from scratch. OCEANPOST does one thing: **pull existing content back → agent rewrites it for each target platform's conventions → check your accounts, distribute in one click.**
+
+| | |
+|---|---|
+| ✅ **Real publishing from the browser** | Bluesky / Mastodon: add credentials and it genuinely posts — the manifest returns live links |
+| ✅ **Single file, zero dependencies** | Open `index.html` and go: no installs, no server, nothing uploaded |
+| ✅ **Credentials never stored** | Memory only, cleared on refresh, never touches any third-party server |
+| ✅ **10-platform matrix, individually verified** | Every platform's API channel and prerequisites annotated with a verification date (2026-12) — no hand-waving |
+
+**🌐 Live demo (nothing to download):** https://annabellwang0506-boop.github.io/oceanpost/
+
+**Quick tour (2 min):** open the page → in Account Bays add a Substack subdomain (zero setup) → pull content → generate platform copy → add Bluesky credentials → distribute in one click and get a real post link.
+
+## Workflow
+
+```
+Sources (X / Substack / YouTube, up to 3 accounts each)
+   ↓  pull published content
+AGENT adaptation settings (tone / hashtag count / summary-first / source-link note)
+   ↓  rewrite per target-platform rules
+Targets (10 platforms, up to 3 accounts each, check to distribute)
+   ↓
+Distribution manifest (post links / delivery packs / failed retries) + full log
+```
+
+## Platform matrix (verified 2026-12)
+
+### Sources (pull)
+
+| Source | Method | Authenticity |
+|---|---|---|
+| Substack | Public RSS (via rss2json), latest 20 posts | ✅ real browser pull |
+| YouTube | Official Data API (free API key + channel ID), latest 20 items | ✅ real browser pull |
+| X | Paste tweets (`---` separated) or upload official archive `tweet.js`, parsed locally | ✅ local parsing (read API is metered, so the free archive route) |
+
+### Targets (distribute)
+
+| Platform | Channel | Prerequisite |
+|---|---|---|
+| **Bluesky** | ✅ real direct posting from browser | App Password (generated in settings) |
+| **Mastodon** | ✅ real direct posting from browser | Instance domain + Access Token (Preferences → Development) |
+| Telegram | one-click real posting (Bot API, free, no review) | Bot Token + channel ID; bot must be channel admin |
+| Threads | delivery pack (two-step curl) | direct posting available after Meta App Review |
+| LinkedIn | delivery pack | w_member_social permission approved |
+| Facebook | delivery pack | Page Access Token |
+| Instagram | delivery pack (image required) | business account + public image URL |
+| Pinterest | delivery pack (image required) | Access Token + Board ID + image URL |
+| Medium | delivery pack (creates draft) | Integration Token |
+| Reddit | delivery pack | script app; free tier is non-commercial only |
+
+A "delivery pack" = one-click metadata copy + a curl command you can run directly in your local terminal + integration notes. Browser cross-origin limits and platform review are the hard boundaries of a pure-frontend approach; the server-side edition upgrades everything to fully automatic posting (see Roadmap).
+
+## Quick start
+
+1. Download or clone this repo, open `index.html` directly in a browser (no build, no server)
+2. Expand "Account Bays", add one source account (Substack subdomain is the easiest)
+3. "Pull content list" → pick one → "Adapt and generate platform copy"
+4. Add Bluesky / Mastodon credentials → "One-click distribute" → get live post links in the manifest
+
+> Credentials stay in browser memory only — never written to localStorage, cleared on refresh. The pure-frontend page never sends your content or credentials to any third-party server (platform API calls excepted).
+
+## Hosting as a web page (GitHub Pages)
+
+This is a static single-file page — enabling GitHub Pages makes it usable online:
+
+`Settings → Pages → Source: Deploy from a branch → main / (root) → Save`
+
+then visit `https://<your-username>.github.io/<repo-name>/`.
+
+## Roadmap
+
+- [ ] Copy engine v1: rule-based → LLM (one style prompt per platform)
+- [ ] YouTube subtitle pull: auto-transcript long videos (Caption API + OAuth)
+- [ ] Server-side edition: hosted OAuth credentials + server-executed posting, delivery packs → full automation
+- [ ] Multi-user SaaS: users authorize their own accounts (the productization prerequisite, also the qualification condition for the TikTok Direct Post audit)
+
+## Honest notes
+
+- Platform API policies follow official docs (this README's annotations verified 2026-12; policies change)
+- Reddit's free tier is non-commercial only; commercial use requires a Reddit agreement
+- This MVP is a personal workflow tool; distributing it as a product requires completing each platform's developer review
 
 ## License
 
