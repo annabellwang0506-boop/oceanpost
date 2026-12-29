@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>远洋发稿台 OCEANPOST · 回流分发 MVP v1.1 · 10 目标平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F5F2; --panel:#FFFFFF; --ink:#1A2537; --muted:#68738A; --line:#D9DDE2;
+  --red:#D64533; --blue:#2A4FA3; --green:#0E7A52; --gray:#8A93A5; --amber:#B98918;
+  --mono:"IBM Plex Mono","PingFang SC","Microsoft YaHei",monospace;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --disp:"Space Grotesk","PingFang SC",sans-serif;
+  --stripe:repeating-linear-gradient(135deg,var(--red) 0 14px,var(--paper) 14px 22px,var(--blue) 22px 36px,var(--paper) 36px 44px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6}
+::selection{background:var(--blue);color:#fff}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.hdr{max-width:1180px;margin:0 auto;padding:18px 24px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+.brand{font-family:var(--disp);font-weight:700;font-size:22px}
+.brand .en{font-family:var(--mono);font-weight:600;font-size:12px;color:var(--red);letter-spacing:.22em;margin-left:10px;vertical-align:2px}
+.hdr .tag{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.06em}
+.hdr .spacer{flex:1}
+.hdr .stamp-mini{font-family:var(--mono);font-size:11px;color:var(--green);border:1.5px solid var(--green);border-radius:3px;padding:2px 8px;transform:rotate(-2deg);letter-spacing:.12em}
+.stripe{height:6px;background:var(--stripe)}
+main{max-width:1180px;margin:0 auto;padding:28px 24px 80px;display:flex;flex-direction:column;gap:26px}
+.step{border:1px solid var(--line);background:var(--panel);border-radius:6px;overflow:hidden}
+.step-head{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.step-no{font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.18em;color:#fff;background:var(--ink);padding:3px 9px;border-radius:3px}
+.step-title{font-family:var(--disp);font-weight:700;font-size:17px}
+.step-hint{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.step-body{padding:20px}
+.step[data-off="1"]{opacity:.45;pointer-events:none}
+.step[data-off="1"] .step-no{background:var(--gray)}
+.btn{font-family:var(--mono);font-size:13px;font-weight:600;padding:9px 18px;border-radius:4px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;letter-spacing:.04em}
+.btn:hover{background:#0E1626}
+.btn.ghost{background:var(--panel);color:var(--ink)}
+.btn.primary{background:var(--red);border-color:var(--red);font-size:14px;padding:12px 26px}
+.btn.primary:hover{background:#B93728}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.acct-wrap details{border:1px solid var(--line);border-radius:5px;background:var(--panel);margin-bottom:10px}
+.acct-wrap details:last-child{margin-bottom:0}
+.acct-wrap summary{cursor:pointer;padding:12px 16px;font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.06em;display:flex;align-items:center;gap:10px;list-style:none;flex-wrap:wrap}
+.acct-wrap summary::-webkit-details-marker{display:none}
+.acct-wrap summary .chev{display:inline-block;transition:transform .15s;color:var(--muted)}
+details[open] summary .chev{transform:rotate(90deg)}
+.badge{font-size:10px;border-radius:3px;padding:1px 6px;letter-spacing:.08em;border:1px solid}
+.badge.amber{color:var(--amber);border-color:var(--amber)}
+.badge.gray{color:var(--gray);border-color:var(--gray)}
+.badge.green{color:var(--green);border-color:var(--green)}
+.acct-count{margin-left:auto;font-size:11px;color:var(--muted);font-weight:400}
+.acct-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:4px 16px 14px}
+.acct-card{border:1px solid var(--line);border-radius:5px;padding:12px;background:var(--paper);position:relative}
+.acct-card .rm{position:absolute;top:8px;right:8px;border:none;background:none;color:var(--gray);cursor:pointer;font-family:var(--mono);font-size:13px}
+.acct-card .rm:hover{color:var(--red)}
+.acct-card label{display:block;font-family:var(--mono);font-size:10.5px;color:var(--muted);margin:8px 0 3px;letter-spacing:.05em}
+.acct-card label:first-of-type{margin-top:0}
+.acct-card input{width:100%;border:1px solid var(--line);border-radius:4px;padding:7px 9px;font-family:var(--mono);font-size:12px;background:var(--panel)}
+.acct-card input:focus{outline:2px solid var(--blue);outline-offset:0}
+.acct-sel{display:flex;align-items:center;gap:6px;margin-top:9px;font-family:var(--mono);font-size:11.5px;cursor:pointer;user-select:none}
+.acct-sel input{width:14px;height:14px;accent-color:var(--red)}
+.acct-add{border:1.5px dashed var(--line);border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:112px;cursor:pointer;color:var(--muted);font-family:var(--mono);font-size:12px;background:none}
+.acct-add:hover{border-color:var(--blue);color:var(--blue)}
+.acct-add .plus{font-size:20px;line-height:1}
+.acct-note{font-family:var(--mono);font-size:10.5px;color:var(--muted);padding:0 16px 14px;line-height:1.6}
+.src-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.src-tab{font-family:var(--mono);font-size:12.5px;padding:7px 14px;border:1px solid var(--line);border-radius:4px;background:var(--panel);cursor:pointer;color:var(--muted)}
+.src-tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.src-tab .live{color:#5BD39E}
+.src-tab.on .live{color:#8FE6B8}
+.pull-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+textarea.paste{width:100%;min-height:140px;resize:vertical;border:1px solid var(--line);border-radius:4px;padding:12px;font-family:var(--sans);font-size:14px;line-height:1.7;background:var(--paper)}
+textarea.paste:focus{outline:2px solid var(--blue);outline-offset:1px}
+.item-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto}
+.item{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:5px;padding:10px 14px;cursor:pointer;background:var(--panel)}
+.item:hover{border-color:var(--blue)}
+.item.on{border-color:var(--red);background:#FDF3F1}
+.item .kind{flex:none;font-family:var(--mono);font-size:10px;border:1px solid var(--line);border-radius:3px;padding:2px 6px;color:var(--muted);letter-spacing:.08em;margin-top:2px}
+.item.on .kind{border-color:var(--red);color:var(--red)}
+.item .it{font-weight:600;font-size:13.5px;line-height:1.4}
+.item .is{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px}
+.item .link{font-family:var(--mono);font-size:11px;color:var(--blue);margin-top:2px;display:inline-block}
+.empty-hint{font-family:var(--mono);font-size:12px;color:var(--muted);padding:14px 4px}
+.agent-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.agent-opt{border:1px solid var(--line);border-radius:5px;padding:12px 14px;background:var(--paper)}
+.agent-opt .t{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;margin-bottom:6px}
+.agent-opt select{width:100%;border:1px solid var(--line);border-radius:4px;padding:7px 8px;font-family:var(--mono);font-size:12.5px;background:var(--panel)}
+.agent-opt label.chk{display:flex;gap:8px;align-items:center;font-family:var(--mono);font-size:12.5px;cursor:pointer;user-select:none}
+.agent-opt input[type=checkbox]{width:15px;height:15px;accent-color:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.card{border:1px solid var(--line);border-radius:6px;background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+.card .stripe{height:5px}
+.card-top{padding:12px 16px 10px;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--line)}
+.card-top .plat-name{font-family:var(--disp);font-weight:700;font-size:15px}
+.card-top .plat-en{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.14em}
+.card-top .right{margin-left:auto;text-align:right;display:flex;flex-direction:column;gap:5px;align-items:flex-end}
+.fit{font-family:var(--mono);font-size:10.5px;padding:2px 8px;border-radius:3px;letter-spacing:.06em}
+.fit.y{color:var(--green);border:1px solid var(--green)}
+.fit.n{color:var(--red);border:1px solid var(--red)}
+.card-top .channel{font-family:var(--mono);font-size:10px;color:var(--amber);letter-spacing:.06em}
+.card-top .channel.live{color:var(--green)}
+.card-fields{padding:12px 16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.field label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;margin-bottom:4px}
+.field label .cnt{font-weight:600;color:var(--ink)}
+.field label .cnt.over{color:var(--red)}
+.field textarea,.field input{width:100%;border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-family:var(--sans);font-size:13.5px;line-height:1.6;background:var(--paper);color:var(--ink);resize:vertical}
+.field textarea{min-height:74px}
+.field textarea:focus,.field input:focus{outline:2px solid var(--blue);outline-offset:0}
+.card-foot{padding:10px 16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card-foot .dest{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.card-foot .dest b{color:var(--ink)}
+.card-foot .regen{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--blue);background:none;border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer}
+.card-foot .regen:hover{border-color:var(--blue)}
+.dispatch-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.dispatch-row .sum{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.dispatch-row .sum b{color:var(--ink);font-weight:600}
+.manifest{font-family:var(--mono)}
+.mrow{display:flex;align-items:flex-start;gap:14px;padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mrow:last-child{border-bottom:none}
+.stamp{flex:none;width:118px;text-align:center;border:2px solid;border-radius:4px;padding:6px 4px;transform:rotate(-2.5deg);font-size:11px;font-weight:600;letter-spacing:.1em;line-height:1.3}
+.stamp .en{display:block;font-size:9px;letter-spacing:.14em;font-weight:500}
+.stamp.transit{color:var(--blue);border-color:var(--blue);animation:pulse 1.6s ease-in-out infinite}
+.stamp.ok{color:var(--green);border-color:var(--green)}
+.stamp.ret{color:var(--red);border-color:var(--red)}
+.stamp.ready{color:var(--amber);border-color:var(--amber)}
+@keyframes pulse{50%{opacity:.45}}
+.mbody{flex:1;min-width:260px}
+.mbody .t{font-family:var(--sans);font-weight:600;font-size:14px}
+.mbody .msg{font-size:12.5px;color:var(--muted);margin-top:2px}
+.mbody .msg.err{color:var(--red)}
+.mbody a{font-family:var(--mono);font-size:12px;color:var(--blue)}
+.mbody .tsh{font-size:11px;color:var(--gray);margin-top:4px}
+.mact{flex:none;display:flex;gap:8px;flex-wrap:wrap}
+.mact .copy{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:5px 10px;cursor:pointer;color:var(--ink)}
+.mact .copy:hover{border-color:var(--blue);color:var(--blue)}
+.mact .retry{font-family:var(--mono);font-size:11px;border:1px solid var(--red);border-radius:4px;background:var(--panel);padding:5px 10px;cursor:pointer;color:var(--red)}
+.mempty{padding:26px 20px;text-align:center;font-size:12.5px;color:var(--muted)}
+.logbox{background:#141B2B;border-radius:6px;padding:14px 16px;font-family:var(--mono);font-size:11.5px;line-height:1.8;color:#9FB0CC;max-height:200px;overflow:auto}
+.logbox .lt{color:#5B6C8F;margin-right:8px}
+.logbox .lv-ok{color:#5BD39E}
+.logbox .lv-err{color:#FF8A75}
+.logbox .lv-sys{color:#8FA8E8}
+.logbox .lv-warn{color:#E8C35B}
+.veil{position:fixed;inset:0;background:rgba(20,27,43,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.veil.on{display:flex}
+.modal{background:var(--panel);border-radius:8px;max-width:560px;width:100%;border-top:6px;border-image:var(--stripe) 6;padding:24px 26px;max-height:82vh;overflow:auto}
+.modal h3{font-family:var(--disp);font-size:18px;margin-bottom:6px}
+.modal .sub{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:14px}
+.modal ul{list-style:none;margin-bottom:16px}
+.modal li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13.5px;align-items:baseline;flex-wrap:wrap}
+.modal li .mono{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:auto;flex:none}
+.confirm-check{display:flex;gap:10px;align-items:flex-start;font-size:13px;margin-bottom:18px;cursor:pointer}
+.confirm-check input{width:17px;height:17px;accent-color:var(--red);margin-top:2px}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end}
+footer{border-top:1px solid var(--line);background:var(--panel)}
+.ft{max-width:1180px;margin:0 auto;padding:18px 24px;font-family:var(--mono);font-size:11px;color:var(--muted);line-height:1.8}
+.ft b{color:var(--ink)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:var(--mono);font-size:12.5px;padding:10px 18px;border-radius:5px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.toast.on{opacity:1}
+@media (max-width:980px){.cards,.agent-grid,.acct-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div class="brand">远洋发稿台<span class="en">OCEANPOST</span></div>
+    <div class="tag">回流分发 · MVP v1.1 · 源头 X / Substack / YouTube → 10 个目标平台</div>
+    <div class="spacer"></div>
+    <div class="stamp-mini">LIVE ×3</div>
+  </div>
+  <div class="stripe"></div>
+</header>
+
+<main>
+
+  <!-- STEP 01 -->
+  <section class="step" id="step1">
+    <div class="step-head">
+      <span class="step-no">STEP 01</span>
+      <span class="step-title">内容回流</span>
+      <span class="step-hint">选源头平台 → 拉取你已发布的内容 → 勾选一条</span>
+    </div>
+    <div class="step-body">
+      <div class="src-tabs" id="srcTabs"></div>
+      <div class="acct-wrap" id="srcAcctWrap"></div>
+      <div class="pull-row" style="margin-top:14px">
+        <button class="btn" id="btnPull" type="button">⇓ 拉取内容列表</button>
+        <span class="step-hint" id="pullHint"></span>
+      </div>
+      <div id="xPastePane" style="display:none">
+        <textarea class="paste" id="xPaste" placeholder="把你的推文粘贴到这里，每条推文之间用一行 --- 分隔。也可以上传 X 官方数据归档（Settings → Your account → Download an archive）解压后的 data/tweet.js 文件。"></textarea>
+        <div class="pull-row" style="margin-top:10px">
+          <button class="btn ghost" id="btnXParse" type="button">解析粘贴内容</button>
+          <label class="btn ghost" style="display:inline-block">上传归档 tweet.js<input type="file" id="xArchive" accept=".js,.json" hidden></label>
+        </div>
+      </div>
+      <div class="item-list" id="itemList" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- AGENT -->
+  <section class="step">
+    <div class="step-head">
+      <span class="step-no">AGENT</span>
+      <span class="step-title">适配设置</span>
+      <span class="step-hint">Agent 按目标平台规则改写：语气、标签、链接附注</span>
+    </div>
+    <div class="step-body">
+      <div class="agent-grid">
+        <div class="agent-opt">
+          <div class="t">改写语气 TONE</div>
+          <select id="optTone">
+            <option value="talk">对话感（社区友好）</option>
+            <option value="pro">专业（行业分析腔）</option>
+            <option value="light">轻松（生活化）</option>
+          </select>
+        </div>
+        <div class="agent-opt">
+          <div class="t">话题标签数量 HASHTAGS</div>
+          <select id="optTags"><option value="0">0 个</option><option value="2" selected>2 个</option><option value="3">3 个</option><option value="4">4 个</option></select>
+        </div>
+        <div class="agent-opt">
+          <div class="t">摘要优先（短平台）</div>
+          <label class="chk"><input type="checkbox" id="optSummary" checked>开启 · 短帖只提炼观点不照搬原文</label>
+        </div>
+        <div class="agent-opt">
+          <div class="t">来源链接附注</div>
+          <label class="chk"><input type="checkbox" id="optLink" checked>开启 · 短帖末尾附原文链接（放得下时）</label>
+        </div>
+      </div>
+      <div class="pull-row" style="margin-top:16px;margin-bottom:0">
+        <button class="btn" id="btnGen" type="button" disabled>③ 适配并生成目标平台文案</button>
+        <span class="step-hint" id="genHint">先在上方选中一条回流内容</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 02 -->
+  <section class="step" id="step2" data-off="1">
+    <div class="step-head">
+      <span class="step-no">STEP 02</span>
+      <span class="step-title">目标平台与文案</span>
+      <span class="step-hint">10 个平台 · 每平台最多 3 个账号 · 勾选账号即勾选分发</span>
+    </div>
+    <div class="acct-wrap" style="padding:16px 20px;border-bottom:1px solid var(--line)">
+      <details id="tgtAcctBox">
+        <summary><span class="chev">▸</span> 目标平台账号舱位（10 平台 × 最多 3 账号）</summary>
+        <div id="tgtAcctBody"></div>
+      </details>
+    </div>
+    <div class="step-body">
+      <div class="cards" id="cards"></div>
+      <section class="step" id="step3" data-off="1" style="margin-top:22px">
+        <div class="step-head">
+          <span class="step-no">STEP 03</span>
+          <span class="step-title">一键分发</span>
+          <span class="step-hint">Bluesky / Mastodon 真实发布；其余生成交付包（元数据 / 本地命令 / 指引）</span>
+        </div>
+        <div class="step-body">
+          <div class="dispatch-row">
+            <button class="btn primary" id="btnDispatch" type="button">⚓ 一键分发</button>
+            <span class="sum" id="dispatchSum"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="step" id="manifest">
+    <div class="step-head">
+      <span class="step-no">STATUS</span>
+      <span class="step-title">分发舱单</span>
+      <span class="step-hint">按账号逐条展示：发布链接 / 交付包 / 失败重试</span>
+    </div>
+    <div class="mempty" id="mEmpty">还没有分发记录。</div>
+    <div id="mRows" class="manifest" style="display:none"></div>
+  </section>
+
+  <section class="step">
+    <div class="step-head">
+      <span class="step-no">LOG</span>
+      <span class="step-title">回流与分发日志</span>
+    </div>
+    <div style="padding:16px 20px"><div class="logbox" id="logBox"></div></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="ft">
+    <b>回流边界（诚实标注，2026-12 核实）：</b><br>
+    · 源头 — Substack RSS 真实拉取 / YouTube Data API 真实拉取（免费 Key）/ X 粘贴或官方归档导入。<br>
+    · 真实直发目标 — Bluesky、Mastodon（均为开放协议官方 API，浏览器可发，凭据仅存内存）。<br>
+    · 交付目标 — Threads / Telegram / LinkedIn / Facebook / Instagram / Pinterest / Medium / Reddit：免费官方 API，交付文案 + 本地命令 + 指引，服务端版全自动。<br>
+    · Instagram / Pinterest 发帖必须带图（容器/图片 URL），命令里需补媒体链接；Instagram 需商业账号。<br>
+    · 同平台不回流（源头内容不会发回源头平台）。
+  </div>
+</footer>
+
+<div class="veil" id="veil">
+  <div class="modal">
+    <h3>分发前核对</h3>
+    <div class="sub">Bluesky / Mastodon 账号将真实发布，其余账号生成对应交付包</div>
+    <ul id="confirmList"></ul>
+    <label class="confirm-check"><input type="checkbox" id="confirmChk"><span>我已核对各平台文案，确认分发。</span></label>
+    <div class="acts">
+      <button class="btn ghost" id="confirmCancel" type="button">返回修改</button>
+      <button class="btn primary" id="confirmGo" type="button" disabled>开始分发</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 源头 ================= */
+const SOURCES={
+  substack:{name:"Substack",live:true,
+    acctFields:[{k:"label",t:"账号备注名",ph:"主报"},{k:"sub",t:"子域名",ph:"myblog（myblog.substack.com）"}],
+    hint:"公开 RSS · 浏览器真实拉取最近 20 篇"},
+  youtube:{name:"YouTube",live:true,
+    acctFields:[{k:"label",t:"账号备注名",ph:"主频道"},{k:"cid",t:"频道 ID（UC 开头）",ph:"UCxxxx"},{k:"key",t:"YouTube Data API Key",ph:"AIza...",secret:true}],
+    hint:"官方 Data API · 需 API Key + 频道 ID"},
+  x:{name:"X",live:false,
+    acctFields:[{k:"label",t:"账号备注名",ph:"主账号"}],
+    hint:"粘贴或官方归档导入 · 本地解析"}
+};
+const SRC_ORDER=["substack","youtube","x"];
+
+/* ================= 目标平台（10 个） =================
+   type: short=单框短帖 / reddit / article / pin
+   live: 'bluesky'|'mastodon' = 浏览器真实发布 */
+const TGTS={
+  bluesky:{name:"Bluesky",en:"MICRO / 300",max:300,unit:"字位",type:"short",live:"bluesky",
+    channel:"✅ 真实直发 · 无需审核",
+    acctFields:[{k:"label",t:"账号备注名",ph:"主账号"},{k:"handle",t:"用户名",ph:"yourname.bsky.social"},{k:"pass",t:"App Password",ph:"xxxx-xxxx-xxxx-xxxx",secret:true}]},
+  mastodon:{name:"Mastodon",en:"MICRO / 500",max:500,unit:"字位",type:"short",live:"mastodon",
+    channel:"✅ 真实直发 · 开放协议",
+    acctFields:[{k:"label",t:"账号备注名",ph:"主账号"},{k:"inst",t:"实例域名",ph:"mastodon.social"},{k:"tok",t:"Access Token",ph:"",secret:true}]},
+  threads:{name:"Threads",en:"MICRO / 500",max:500,unit:"字符",type:"short",live:null,
+    channel:"直发 · 免费 · 需 Meta 审核",
+    acctFields:[{k:"label",t:"账号备注名",ph:"主账号"},{k:"uid",t:"Threads User ID",ph:""},{k:"tok",t:"长效 Access Token",ph:"",secret:true}]},
+  telegram:{name:"Telegram",en:"CHANNEL / 1024",max:1024,unit:"字符",type:"short",live:null,
+    channel:"直发 · 免费 · Bot API",
+    acctFields:[{k:"label",t:"频道备注名",ph:"主频道"},{k:"bot",t:"Bot Token",ph:"123456:ABC...",secret:true},{k:"chat",t:"频道 ID（@名称 或 -100…）",ph:"@mychannel"}]},
+  linkedin:{name:"LinkedIn",en:"PROFESSIONAL / 1300",max:1300,unit:"字符",type:"short",live:null,
+    channel:"直发 · 免费 · 需应用审核",
+    acctFields:[{k:"label",t:"账号备注名",ph:"主账号"},{k:"urn",t:"Person URN（urn:li:person:…）",ph:""},{k:"tok",t:"Access Token",ph:"",secret:true}]},
+  facebook:{name:"Facebook",en:"PAGE / POST",max:3000,unit:"字符",type:"short",live:null,
+    channel:"直发 · 免费 · 需 Page Token",
+    acctFields:[{k:"label",t:"主页备注名",ph:"主主页"},{k:"pid",t:"Page ID",ph:""},{k:"tok",t:"Page Access Token",ph:"",secret:true}]},
+  instagram:{name:"Instagram",en:"CAPTION / 2200",max:2200,unit:"字符",type:"short",live:null,
+    channel:"直发 · 免费 · 需商业账号+图",
+    acctFields:[{k:"label",t:"账号备注名",ph:"主账号"},{k:"uid",t:"IG User ID",ph:""},{k:"tok",t:"Access Token",ph:"",secret:true}]},
+  pinterest:{name:"Pinterest",en:"PIN / 100+500",max:500,unit:"字符",type:"pin",live:null,
+    channel:"直发 · 免费 · 需 Board+图",
+    acctFields:[{k:"label",t:"账号备注名",ph:"主账号"},{k:"board",t:"Board ID",ph:""},{k:"tok",t:"Access Token",ph:"",secret:true}]},
+  medium:{name:"Medium",en:"ARTICLE / LONG-FORM",max:0,unit:"",type:"article",live:null,
+    channel:"直发 · 免费 · 服务端通道",
+    acctFields:[{k:"label",t:"账号备注名",ph:"主账号"},{k:"tok",t:"Integration Token",ph:"2c2f5...",secret:true}]},
+  reddit:{name:"Reddit",en:"COMMUNITY / MARKDOWN",max:300,unit:"",type:"reddit",live:null,
+    channel:"交付 · 非商用免费档",
+    acctFields:[{k:"label",t:"账号备注名",ph:"主账号"},{k:"cid",t:"Script App Client ID",ph:""},{k:"sec",t:"Client Secret",ph:"",secret:true}]}
+};
+const TGT_ORDER=["bluesky","mastodon","threads","telegram","linkedin","facebook","instagram","pinterest","medium","reddit"];
+const MAX_ACCT=3;
+
+const S={src:"substack",srcAccts:{},tgtAccts:{},items:[],item:null,packs:{}};
+SRC_ORDER.forEach(p=>S.srcAccts[p]=[]);
+TGT_ORDER.forEach(p=>S.tgtAccts[p]=[]);
+S.srcAccts.substack.push({sel:true,fields:{label:"主报",sub:""}});
+S.srcAccts.youtube.push({sel:true,fields:{label:"主频道",cid:"",key:""}});
+S.srcAccts.x.push({sel:true,fields:{label:"主账号"}});
+TGT_ORDER.forEach(p=>{
+  const f={};TGTS[p].acctFields.forEach(fd=>f[fd.k]="");f.label=TGTS[p].name+"账号1";
+  S.tgtAccts[p].push({sel:true,fields:f});
+});
+
+const $=id=>document.getElementById(id);
+function esc(s){const d=document.createElement("div");d.textContent=s??"";return d.innerHTML;}
+function graphemes(s){try{return [...new Intl.Segmenter("zh",{granularity:"grapheme"}).segment(s||"")].length;}catch(e){return (s||"").length;}}
+function clip(s,max){if(graphemes(s)<=max-3)return s;let out="";for(const x of new Intl.Segmenter("zh",{granularity:"grapheme"}).segment(s||"")){if(graphemes(out+x.segment)>max-3)break;out+=x.segment;}return out+"…";}
+function stripHtml(h){const d=document.createElement("div");d.innerHTML=h||"";d.querySelectorAll("script,style").forEach(e=>e.remove());return d.textContent.replace(/\s+/g," ").trim();}
+function log(msg,level="sys"){
+  const box=$("logBox"),t=new Date().toTimeString().slice(0,8);
+  const lv={ok:"lv-ok",err:"lv-err",sys:"lv-sys",warn:"lv-warn"}[level]||"lv-sys";
+  const d=document.createElement("div");
+  d.innerHTML=`<span class="lt">${t}</span><span class="${lv}">[${level.toUpperCase()}]</span> ${msg}`;
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+let toastTimer;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),2200);}
+
+/* ================= 源头 UI ================= */
+function renderSrcTabs(){
+  $("srcTabs").innerHTML="";
+  for(const p of SRC_ORDER){
+    const b=document.createElement("button");
+    b.type="button";b.className="src-tab"+(S.src===p?" on":"");
+    b.innerHTML=`${SOURCES[p].name}${SOURCES[p].live?' <span class="live">●真实拉取</span>':""}`;
+    b.onclick=()=>{S.src=p;renderSrcTabs();renderSrcAccts();updatePullPane();};
+    $("srcTabs").appendChild(b);
+  }
+}
+function renderSrcAccts(){
+  const wrap=$("srcAcctWrap");wrap.innerHTML="";
+  const p=S.src,cfg=SOURCES[p],list=S.srcAccts[p];
+  const det=document.createElement("details");det.open=list.length>0;
+  det.innerHTML=`<summary><span class="chev">▸</span> ${cfg.name} 账号（最多 ${MAX_ACCT} 个）
+    <span class="badge ${cfg.live?"green":"amber"}">${cfg.hint}</span>
+    <span class="acct-count">${list.length}/${MAX_ACCT} 个 · ${list.filter(a=>a.sel).length} 个已启用</span></summary>
+    <div class="acct-body"></div>
+    <div class="acct-note">凭据仅存本次会话内存，刷新即清除。</div>`;
+  const grid=document.createElement("div");grid.className="acct-grid";
+  list.forEach((a,i)=>{
+    const card=document.createElement("div");card.className="acct-card";
+    card.innerHTML=`<button class="rm" title="移除账号">✕</button>`+
+      cfg.acctFields.map(f=>`<label>${f.t}</label><input data-k="${f.k}" type="${f.secret?"password":"text"}" placeholder="${esc(f.ph||"")}" value="${esc(a.fields[f.k]||"")}">`).join("")+
+      `<label class="acct-sel"><input type="checkbox" data-sel ${a.sel?"checked":""}>启用拉取</label>`;
+    card.querySelector(".rm").onclick=()=>{S.srcAccts[p].splice(i,1);renderSrcAccts();};
+    card.querySelector("[data-sel]").onchange=e=>{a.sel=e.target.checked;};
+    card.querySelectorAll("input[data-k]").forEach(inp=>{inp.oninput=()=>{a.fields[inp.dataset.k]=inp.value;};});
+    grid.appendChild(card);
+  });
+  if(list.length<MAX_ACCT){
+    const add=document.createElement("button");add.type="button";add.className="acct-add";
+    add.innerHTML=`<span class="plus">＋</span>添加${cfg.name}账号（${list.length}/${MAX_ACCT}）`;
+    add.onclick=()=>{const f={};cfg.acctFields.forEach(fd=>f[fd.k]="");f.label=cfg.name+"账号"+(list.length+1);S.srcAccts[p].push({sel:true,fields:f});renderSrcAccts();};
+    grid.appendChild(add);
+  }
+  det.querySelector(".acct-body").appendChild(grid);
+  wrap.appendChild(det);
+}
+function updatePullPane(){
+  $("xPastePane").style.display=S.src==="x"?"":"none";
+  $("pullHint").textContent=SOURCES[S.src].hint;
+  $("btnPull").style.display=S.src==="x"?"none":"";
+}
+
+/* ================= 拉取 ================= */
+$("btnPull").onclick=async()=>{
+  const p=S.src,accs=S.srcAccts[p].filter(a=>a.sel);
+  if(!accs.length){toast("请先启用至少一个源头账号");return;}
+  S.items=[];
+  if(p==="substack")await pullSubstack(accs);
+  else if(p==="youtube")await pullYouTube(accs);
+  renderItems();
+};
+async function pullSubstack(accs){
+  for(const a of accs){
+    const sub=a.fields.sub.trim().replace(/\.substack\.com$/,"");
+    if(!sub){log("SUBSTACK · "+a.fields.label+"：缺少子域名，跳过","warn");continue;}
+    const feed=encodeURIComponent(`https://${sub}.substack.com/feed`);
+    log(`SUBSTACK · ${a.fields.label} 拉取 RSS（经 rss2json 转接）`,"sys");
+    try{
+      const r=await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${feed}&count=20`);
+      if(!r.ok)throw new Error(`转接服务返回 ${r.status}`);
+      const d=await r.json();
+      if(d.status!=="ok")throw new Error(d.message||"RSS 解析失败");
+      for(const it of (d.items||[]))
+        S.items.push({src:"Substack",account:a.fields.label,kind:"article",
+          title:it.title||"（无标题）",text:stripHtml(it.description||it.content||""),url:it.link});
+      log(`SUBSTACK · ${a.fields.label} 拉取 ${(d.items||[]).length} 篇`,"ok");
+    }catch(e){log(`SUBSTACK · ${a.fields.label} 拉取失败：${e.message}`,"err");}
+  }
+}
+async function pullYouTube(accs){
+  for(const a of accs){
+    const cid=a.fields.cid.trim(),key=a.fields.key.trim();
+    if(!cid||!key){log("YOUTUBE · "+a.fields.label+"：缺少频道 ID 或 API Key，跳过","warn");continue;}
+    log(`YOUTUBE · ${a.fields.label} channels.list`,"sys");
+    try{
+      const ch=await fetch(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails,snippet&id=${encodeURIComponent(cid)}&key=${key}`);
+      if(!ch.ok){const d=await ch.json().catch(()=>({}));throw new Error(d.error?.message||`HTTP ${ch.status}`);}
+      const cd=await ch.json();
+      const c=cd.items&&cd.items[0];
+      if(!c)throw new Error("找不到该频道 ID，确认是 UC 开头的频道 ID");
+      const up=c.contentDetails.relatedPlaylists.uploads;
+      const pl=await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&playlistId=${up}&maxResults=20&key=${key}`);
+      if(!pl.ok){const d=await pl.json().catch(()=>({}));throw new Error(d.error?.message||`HTTP ${pl.status}`);}
+      const pd=await pl.json();
+      let n=0;
+      for(const it of (pd.items||[])){
+        const sn=it.snippet;
+        S.items.push({src:"YouTube",account:a.fields.label,kind:"video",
+          title:sn.title,text:stripHtml(sn.description||""),url:`https://www.youtube.com/watch?v=${sn.resourceId.videoId}`});
+        n++;
+      }
+      log(`YOUTUBE · ${a.fields.label}（${c.snippet.title}）拉取 ${n} 条视频`,"ok");
+    }catch(e){log(`YOUTUBE · ${a.fields.label} 拉取失败：${e.message}`,"err");}
+  }
+}
+$("btnXParse").onclick=()=>{
+  const txt=$("xPaste").value.trim();
+  if(!txt){toast("请先粘贴推文内容");return;}
+  S.items=txt.split(/\n-{3,}\n/).map(b=>b.trim()).filter(Boolean).map(b=>({
+    src:"X",account:"粘贴导入",kind:"post",title:b.split("\n")[0].slice(0,60),text:b,url:""}));
+  renderItems();log(`X · 本地解析 ${S.items.length} 条推文`,"ok");
+};
+$("xArchive").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const m=rd.result.match(/\[([\s\S]*)\]/);
+    if(!m){log("X 归档解析失败：未找到 JSON 数组","err");return;}
+    try{
+      const arr=JSON.parse(m[0]);
+      S.items=arr.map(t=>{const tw=t.tweet||t;
+        return {src:"X",account:"归档导入",kind:"post",title:(tw.full_text||"").slice(0,60),
+          text:tw.full_text||"",url:tw.id_str?`https://x.com/i/status/${tw.id_str}`:""};})
+        .filter(it=>it.text);
+      renderItems();log(`X · 归档解析 ${S.items.length} 条推文`,"ok");
+    }catch(err){log("X 归档解析失败："+err.message,"err");}
+  };
+  rd.readAsText(f);
+};
+function renderItems(){
+  const box=$("itemList");box.innerHTML="";
+  if(!S.items.length){
+    box.innerHTML=`<div class="empty-hint">还没有拉到内容 —— 点上方「拉取内容列表」，或对 X 源头使用粘贴 / 归档导入。</div>`;
+    return;
+  }
+  S.items.forEach(it=>{
+    const el=document.createElement("div");el.className="item"+(S.item===it?" on":"");
+    el.innerHTML=`<span class="kind">${it.src}</span>
+      <div style="flex:1;min-width:0"><div class="it">${esc(it.title)}</div>
+      <div class="is">${esc(it.account)} · ${graphemes(it.text)} 字 · ${it.kind==="video"?"视频":"文章/帖子"}</div>
+      ${it.url?`<a class="link" href="${esc(it.url)}" target="_blank" rel="noopener">原文链接 ↗</a>`:""}</div>`;
+    el.onclick=()=>{
+      S.item=it;
+      box.querySelectorAll(".item").forEach(x=>x.classList.remove("on"));
+      el.classList.add("on");
+      $("btnGen").disabled=false;
+      $("genHint").textContent=`已选中：${it.title.slice(0,30)}…`;
+    };
+    box.appendChild(el);
+  });
+}
+
+/* ================= Agent 适配引擎 ================= */
+const STOP=new Set(["这个","那个","我们","你们","他们","一个","一些","就是","但是","而且","所以","因为","如果","可以","没有","什么","怎么","如何","非常","已经","还有","其实","然后","不过","about","with","this","that","from","have","will","your","what","when","more","been","were","they","their","which","there","would","could"]);
+function keywords(text,n=6){
+  const runs=text.match(/[\u4e00-\u9fa5]{2,6}|[A-Za-z][A-Za-z0-9-]{2,}/g)||[];
+  const freq={};
+  for(const r of runs){const k=r.toLowerCase();if(STOP.has(k))continue;freq[k]=(freq[k]||0)+1;}
+  return Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,n).map(e=>e[0]);
+}
+function firstSentences(text,maxChars){
+  const parts=text.replace(/\s+/g," ").split(/(?<=[。！？.!?])/).filter(s=>s.trim());
+  let out="";
+  for(const p of parts){if((out+p).length>maxChars)break;out+=p;}
+  return (out||text.slice(0,maxChars)).trim();
+}
+const TONE_OPEN={talk:"聊一个话题：",pro:"观点：",light:"分享个想法："};
+function agentCopy(it){
+  const tone=$("optTone").value,nTags=+$("optTags").value,summaryOnly=$("optSummary").checked,withLink=$("optLink").checked;
+  const text=it.text||it.title;
+  const kw=keywords(text);
+  const tags=kw.slice(0,Math.max(nTags,0)).map(k=>"#"+k.replace(/\s+/g,""));
+  const open=TONE_OPEN[tone]||"";
+  const base=summaryOnly?firstSentences(text,140):text.replace(/\s+/g," ").slice(0,200);
+  const link=withLink&&it.url?it.url:"";
+  const out={};
+  /* 短帖类：统一生成，按平台上限裁剪 */
+  for(const p of TGT_ORDER){
+    const cfg=TGTS[p];
+    if(cfg.type!=="short")continue;
+    let t=open+base;
+    t=clip(t,cfg.max-140); /* 给标签+链接留空间 */
+    const tail=[" "+tags.join(" "),link?" "+link:""].filter(Boolean).join("");
+    if(graphemes(t)+graphemes(tail)+1<=cfg.max)t+=" "+tail.trim();
+    if(p==="instagram"&&it.text.trim().length>180)/* IG 适合摘要+链接外置 */t=clip(open+base,cfg.max-30);
+    out[p]={text:t};
+  }
+  /* Reddit */
+  const rdTitle=clip((it.kind==="video"?`看了「${it.title}」，关于${kw[0]||"这个话题"}的几点整理`:`关于${kw[0]||it.title.slice(0,12)}，我的几点整理`),280);
+  out.reddit={title:rdTitle,
+    body:`${it.kind==="video"?"视频要点整理：":"原文要点："}\n\n${text.split(/(?<=[。！？])\s*/).slice(0,summaryOnly?3:6).join("\n\n")}\n\n---\n*来源：${it.src}${it.url?"（"+it.url+"）":"（原创）"}* · 欢迎讨论`};
+  /* Medium */
+  const mdTitle=clip(it.kind==="article"?it.title:`从「${it.title}」说起：${kw[0]||"一次完整拆解"}`,97);
+  out.medium={title:mdTitle,sub:firstSentences(text,80),
+    body:`<h1>${esc(mdTitle)}</h1>\n<blockquote>${esc(firstSentences(text,80))}</blockquote>\n`+
+      text.split(/\n+/).filter(p=>p.trim()).slice(0,6).map(p=>`<p>${esc(p.trim())}</p>`).join("\n")+
+      `\n<hr>\n<p><i>${it.kind==="video"?"本文由视频内容整理而成。":""}原文：${it.url?esc(it.url):"创作者原创"}</i></p>`};
+  /* Pinterest */
+  out.pinterest={title:clip(it.title,97),
+    desc:clip(firstSentences(text,180)+(link?` 原文：${link}`:""),497),
+    image:""};
+  return out;
+}
+
+/* ================= 目标账号 UI ================= */
+function renderTgtAccts(){
+  const wrap=$("tgtAcctBody");wrap.innerHTML="";
+  for(const p of TGT_ORDER){
+    const cfg=TGTS[p],list=S.tgtAccts[p];
+    const det=document.createElement("details");
+    const badgeCls=cfg.live?"green":(cfg.channel.startsWith("直发")||cfg.channel.startsWith("✅")?"gray":"amber");
+    det.innerHTML=`<summary><span class="chev">▸</span> ${cfg.name}
+      <span class="badge ${badgeCls}">${cfg.channel.replace("✅ 真实直发 · ","").replace("直发 · ","").replace("交付 · ","")}</span>
+      <span class="acct-count">${list.length}/${MAX_ACCT} · ${list.filter(a=>a.sel).length} 已装载</span></summary><div class="acct-body"></div>`;
+    const grid=document.createElement("div");grid.className="acct-grid";
+    list.forEach((a,i)=>{
+      const card=document.createElement("div");card.className="acct-card";
+      card.innerHTML=`<button class="rm">✕</button>`+
+        cfg.acctFields.map(f=>`<label>${f.t}</label><input data-k="${f.k}" type="${f.secret?"password":"text"}" placeholder="${esc(f.ph||"")}" value="${esc(a.fields[f.k]||"")}">`).join("")+
+        `<label class="acct-sel"><input type="checkbox" data-sel ${a.sel?"checked":""}>装载分发</label>`;
+      card.querySelector(".rm").onclick=()=>{S.tgtAccts[p].splice(i,1);renderTgtAccts();updateAll();};
+      card.querySelector("[data-sel]").onchange=e=>{a.sel=e.target.checked;updateAll();};
+      card.querySelectorAll("input[data-k]").forEach(inp=>{inp.oninput=()=>{a.fields[inp.dataset.k]=inp.value;};});
+      grid.appendChild(card);
+    });
+    if(list.length<MAX_ACCT){
+      const add=document.createElement("button");add.type="button";add.className="acct-add";
+      add.innerHTML=`<span class="plus">＋</span>添加账号（${list.length}/${MAX_ACCT}）`;
+      add.onclick=()=>{const f={};cfg.acctFields.forEach(fd=>f[fd.k]="");f.label=cfg.name+"账号"+(list.length+1);S.tgtAccts[p].push({sel:true,fields:f});renderTgtAccts();updateAll();};
+      grid.appendChild(add);
+    }
+    det.querySelector(".acct-body").appendChild(grid);
+    wrap.appendChild(det);
+  }
+}
+
+/* ================= 文案卡 ================= */
+function cardHtml(p){
+  const cfg=TGTS[p];
+  if(cfg.type==="short")
+    return `<div class="field"><label><span>帖子正文 POST</span><span class="cnt" data-c="txt_${p}"></span></label><textarea data-f="txt" style="min-height:120px"></textarea></div>`;
+  if(cfg.type==="reddit")
+    return `<div class="field"><label><span>帖子标题 TITLE</span><span class="cnt" data-c="t_${p}"></span></label><textarea data-f="title" style="min-height:52px"></textarea></div>
+      <div class="field"><label><span>正文（Markdown）</span></label><textarea data-f="body" style="min-height:120px"></textarea></div>
+      <div class="field"><label><span>目标版（命令里替换 sr=）</span></label><input data-f="sr" placeholder="r/xxxxx"></div>`;
+  if(cfg.type==="article")
+    return `<div class="field"><label><span>标题 TITLE</span><span class="cnt" data-c="t_${p}"></span></label><textarea data-f="title" style="min-height:52px"></textarea></div>
+      <div class="field"><label><span>副题 SUBTITLE</span></label><textarea data-f="sub" style="min-height:52px"></textarea></div>
+      <div class="field"><label><span>正文（HTML）</span></label><textarea data-f="body" style="min-height:110px"></textarea></div>`;
+  if(cfg.type==="pin")
+    return `<div class="field"><label><span>PIN 标题 TITLE</span><span class="cnt" data-c="t_${p}"></span></label><textarea data-f="title" style="min-height:52px"></textarea></div>
+      <div class="field"><label><span>PIN 描述 DESCRIPTION</span><span class="cnt" data-c="txt_${p}"></span></label><textarea data-f="desc" style="min-height:90px"></textarea></div>
+      <div class="field"><label><span>图片链接（必填，Pin 必须带图）</span></label><input data-f="image" placeholder="https://…/cover.jpg"></div>`;
+  return "";
+}
+function buildCards(){
+  const wrap=$("cards");wrap.innerHTML="";
+  for(const p of TGT_ORDER){
+    const cfg=TGTS[p];
+    const card=document.createElement("div");card.className="card";card.id="card_"+p;
+    card.innerHTML=`<div class="stripe"></div>
+      <div class="card-top"><div><div class="plat-name">${cfg.name}</div><div class="plat-en">${cfg.en}</div></div>
+      <div class="right"><span class="fit" data-fit="${p}">匹配</span><span class="channel ${cfg.live?"live":""}">${cfg.channel}</span></div></div>
+      <div class="card-fields">${cardHtml(p)}</div>
+      <div class="card-foot"><span class="dest" data-dest="${p}"></span>
+      <button class="regen" data-p="${p}" type="button">↻ 重新适配</button></div>`;
+    wrap.appendChild(card);
+    card.querySelector(".regen").onclick=()=>{if(!S.item){toast("先选中一条回流内容");return;}fillCard(p,agentCopy(S.item));log(`重新适配：${cfg.name}`,"sys");};
+  }
+}
+function gval(p,f){const el=document.querySelector(`#card_${p} [data-f="${f}"]`);return el?el.value:"";}
+function fillCard(p,c){
+  const card=$("card_"+p),cfg=TGTS[p];
+  const set=(f,v)=>{const el=card.querySelector(`[data-f="${f}"]`);if(el)el.value=v;};
+  if(cfg.type==="short")set("txt",c[p].text);
+  if(cfg.type==="reddit"){set("title",c.reddit.title);set("body",c.reddit.body);}
+  if(cfg.type==="article"){set("title",c.medium.title);set("sub",c.medium.sub);set("body",c.medium.body);}
+  if(cfg.type==="pin"){set("title",c.pinterest.title);set("desc",c.pinterest.desc);}
+  updateCounts();
+}
+function fmtCnt(v,max){return v>max?`<span class="over">${v}/${max}</span>`:`${v}/${max}`;}
+function updateCounts(){
+  for(const p of TGT_ORDER){
+    const card=document.getElementById("card_"+p),cfg=TGTS[p];
+    if(!card)continue;
+    const cEl=card.querySelector(`[data-c="txt_${p}"]`),tEl=card.querySelector(`[data-c="t_${p}"]`);
+    if(cfg.type==="short"&&cEl)cEl.innerHTML=fmtCnt(graphemes(gval(p,"txt")),cfg.max);
+    if((cfg.type==="reddit"||cfg.type==="article"||cfg.type==="pin")&&tEl)
+      tEl.innerHTML=fmtCnt(gval(p,"title").length,cfg.type==="pin"?100:cfg.type==="article"?100:300);
+    if(cfg.type==="pin"&&cEl)cEl.innerHTML=fmtCnt(gval(p,"desc").length,500);
+    const fit=card.querySelector("[data-fit]");
+    if(fit&&S.item){
+      const ok=!(S.item.kind==="video"&&p==="medium");
+      fit.textContent=ok?"匹配":"视频需转文稿";
+      fit.className="fit "+(ok?"y":"n");
+    }
+  }
+}
+function selTgt(p){return (S.tgtAccts[p]||[]).filter(a=>a.sel);}
+function updateDest(){
+  for(const p of TGT_ORDER){
+    const el=document.querySelector(`[data-dest="${p}"]`);
+    const n=selTgt(p).length;
+    if(el)el.innerHTML=n?`将分发到 <b>${n}</b> 个账号`:`未装载账号`;
+  }
+}
+function updateSum(){
+  const total=TGT_ORDER.reduce((s,p)=>s+selTgt(p).length,0);
+  $("dispatchSum").innerHTML=`已装载 <b>${total}</b> 个目标账号，覆盖 <b>${TGT_ORDER.filter(p=>selTgt(p).length).length}</b> 个平台`;
+}
+function updateAll(){updateCounts();updateDest();updateSum();}
+
+/* ================= 分发 ================= */
+$("btnGen").onclick=()=>{
+  if(!S.item){toast("先选中一条回流内容");return;}
+  const c=agentCopy(S.item);
+  for(const p of TGT_ORDER)fillCard(p,c);
+  $("step2").removeAttribute("data-off");
+  $("step3").removeAttribute("data-off");
+  log(`Agent 已按适配设置生成 ${TGT_ORDER.length} 个目标平台文案（语气=${$("optTone").selectedOptions[0].text}）`,"ok");
+  $("step2").scrollIntoView({behavior:"smooth",block:"start"});
+};
+$("btnDispatch").onclick=()=>{
+  const items=[];
+  for(const p of TGT_ORDER)for(let i=0;i<(S.tgtAccts[p]||[]).length;i++){
+    const a=S.tgtAccts[p][i];
+    if(a.sel)items.push({p,i,a});
+  }
+  if(!items.length){toast("未装载任何目标账号");return;}
+  $("confirmList").innerHTML=items.map(({p,a})=>{
+    const cfg=TGTS[p];
+    let preview;
+    if(cfg.type==="short")preview=graphemes(gval(p,"txt"))+" "+cfg.unit;
+    else if(cfg.type==="reddit"||cfg.type==="article"||cfg.type==="pin")preview=gval(p,"title");
+    return `<li>📦 ${cfg.name} · ${esc(a.fields.label||"账号")}${cfg.live?" · <b style='color:var(--green)'>真实发布</b>":""}<span class="mono">${esc(String(preview||"").slice(0,40))}</span></li>`;
+  }).join("");
+  $("confirmChk").checked=false;$("confirmGo").disabled=true;
+  $("veil").classList.add("on");
+};
+$("confirmChk").onchange=()=>$("confirmGo").disabled=!$("confirmChk").checked;
+$("confirmCancel").onclick=()=>$("veil").classList.remove("on");
+$("confirmGo").onclick=()=>{
+  $("veil").classList.remove("on");
+  for(const p of TGT_ORDER)for(let i=0;i<(S.tgtAccts[p]||[]).length;i++){
+    const a=S.tgtAccts[p][i];
+    if(!a.sel)continue;
+    if(p==="bluesky")publishBsky(p,i,a);
+    else if(p==="mastodon")publishMastodon(p,i,a);
+    else buildPack(p,i,a);
+  }
+  log("分发完成：直发平台已尝试发布，其余平台交付包已生成。","ok");
+  $("manifest").scrollIntoView({behavior:"smooth",block:"start"});
+};
+
+/* ---- Bluesky 真实发布 ---- */
+async function publishBsky(p,i,a){
+  const key=p+":"+i;
+  S.packs[key]={status:"transit",a,msg:"正在与 Bluesky 通信……",actions:[],time:new Date().toTimeString().slice(0,5)};
+  renderManifest();
+  const finish=(status,msg,url)=>{
+    S.packs[key]={status,a,msg,url,actions:url?[{t:"打开帖子",txt:url}]:[],time:new Date().toTimeString().slice(0,5)};
+    renderManifest();
+  };
+  try{
+    const handle=a.fields.handle.trim(), pass=a.fields.pass.trim();
+    if(!handle||!pass)throw new Error("缺少凭据：请在账号舱位填写用户名与 App Password");
+    const sess=await fetch("https://bsky.social/xrpc/com.atproto.server.createSession",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({identifier:handle,app_password:pass})});
+    if(!sess.ok){const d=await sess.json().catch(()=>({}));throw new Error(`登录失败（${sess.status}）：${d.message||"检查用户名与 App Password"}`);}
+    const sdata=await sess.json();
+    log(`BLUESKY · ${a.fields.label} 登录成功`,"ok");
+    const r=await fetch("https://bsky.social/xrpc/com.atproto.repo.createRecord",{
+      method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+sdata.accessJwt},
+      body:JSON.stringify({repo:sdata.did,collection:"app.bsky.feed.post",
+        record:{text:gval("bluesky","txt"),createdAt:new Date().toISOString(),via:"OCEANPOST MVP"}})});
+    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(`发布失败（${r.status}）：${d.message||"未知错误"}`);}
+    const d=await r.json();
+    const url=`https://bsky.app/profile/${sdata.did}/post/${d.uri.split("/").pop()}`;
+    log(`BLUESKY · ${a.fields.label} 已送达：${url}`,"ok");
+    finish("ok","已通过官方 API 真实发布",url);
+  }catch(e){log(`BLUESKY · ${a.fields.label}：${e.message||e}`,"err");finish("ret",e.message||String(e),null);}
+}
+
+/* ---- Mastodon 真实发布 ---- */
+async function publishMastodon(p,i,a){
+  const key=p+":"+i;
+  S.packs[key]={status:"transit",a,msg:"正在与 Mastodon 实例通信……",actions:[],time:new Date().toTimeString().slice(0,5)};
+  renderManifest();
+  const finish=(status,msg,url)=>{
+    S.packs[key]={status,a,msg,url,actions:url?[{t:"打开帖子",txt:url}]:[],time:new Date().toTimeString().slice(0,5)};
+    renderManifest();
+  };
+  try{
+    const inst=a.fields.inst.trim().replace(/^https?:\/\//,"").replace(/\/$/,""), tok=a.fields.tok.trim();
+    if(!inst||!tok)throw new Error("缺少凭据：请在账号舱位填写实例域名与 Access Token（在实例的 Preferences → Development 里创建）");
+    const r=await fetch(`https://${inst}/api/v1/statuses`,{
+      method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},
+      body:JSON.stringify({status:gval("mastodon","txt")})});
+    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(`发布失败（${r.status}）：${d.error||"检查实例域名与 Token 权限（需 write:statuses）"}`);}
+    const d=await r.json();
+    log(`MASTODON · ${a.fields.label} 已送达：${d.url}`,"ok");
+    finish("ok","已通过官方 API 真实发布",d.url);
+  }catch(e){log(`MASTODON · ${a.fields.label}：${e.message||e}`,"err");finish("ret",e.message||String(e),null);}
+}
+
+/* ---- 交付包 ---- */
+function metaText(p){
+  const cfg=TGTS[p];
+  if(cfg.type==="short")return gval(p,"txt");
+  if(p==="reddit")return `标题：${gval("reddit","title")}\n\n正文：\n${gval("reddit","body")}`;
+  if(p==="medium")return `标题：${gval("medium","title")}\n副题：${gval("medium","sub")}\n\n正文（HTML）：\n${gval("medium","body")}`;
+  if(p==="pinterest")return `PIN 标题：${gval("pinterest","title")}\n\n描述：${gval("pinterest","desc")}\n\n图片：${gval("pinterest","image")||"（必填）"}`;
+  return "";
+}
+function commandFor(p,a){
+  const label=a.fields.label||"账号";
+  if(p==="threads"){
+    const uid=a.fields.uid||"<ThreadsUserID>",tok=a.fields.tok||"<长效AccessToken>";
+    return {t:`${label} · 本地 curl（两步）`,txt:
+`# 1) 创建帖子容器（需 Meta 应用通过 threads_content_publish 审核）
+curl -X POST "https://graph.threads.net/v1.0/${uid}/threads" -d "media_type=TEXT&text=${encodeURIComponent(gval("threads","txt"))}&access_token=${tok}"
+# 2) 发布（<CREATION_ID> 换成上一步返回的 id）
+curl -X POST "https://graph.threads.net/v1.0/${uid}/threads_publish" -d "creation_id=<CREATION_ID>&access_token=${tok}"`};
+  }
+  if(p==="telegram"){
+    const bot=a.fields.bot||"<BotToken>",chat=a.fields.chat||"<频道ID>";
+    return {t:`${label} · 本地 curl`,txt:
+`# Bot 需先加入频道为管理员；频道 ID 可用 @userinfobot 查询
+curl "https://api.telegram.org/bot${bot}/sendMessage" -d chat_id="${chat}" --data-urlencode text=${JSON.stringify(gval("telegram","txt"))}`};
+  }
+  if(p==="linkedin"){
+    const urn=a.fields.urn||"urn:li:person:<你的ID>",tok=a.fields.tok||"<AccessToken>";
+    return {t:`${label} · 本地 curl`,txt:
+`# 需已在 LinkedIn 开发者应用申请 w_member_social 权限并通过审核
+curl -X POST https://api.linkedin.com/v2/ugcPosts -H "Authorization: Bearer ${tok}" -H "Content-Type: application/json" -H "X-Restli-Protocol-Version: 2.0.0" -d '{"author":"${urn}","lifecycleState":"PUBLISHED","specificContent":{"com.linkedin.ugc.ShareContent":{"shareCommentary":{"text":${JSON.stringify(gval("linkedin","txt"))}},"shareMediaCategory":"NONE"}},"visibility":{"com.linkedin.ugc.MemberNetworkVisibility":"PUBLIC"}}'`};
+  }
+  if(p==="facebook"){
+    const pid=a.fields.pid||"<PageID>",tok=a.fields.tok||"<PageToken>";
+    return {t:`${label} · 本地 curl`,txt:
+`curl -X POST "https://graph.facebook.com/v21.0/${pid}/feed" -d message=${JSON.stringify(gval("facebook","txt"))} -d access_token=${tok}`};
+  }
+  if(p==="instagram"){
+    const uid=a.fields.uid||"<IGUserID>",tok=a.fields.tok||"<AccessToken>";
+    const img=gval("instagram","image_url")||"<必须提供公开可访问的图片URL>";
+    return {t:`${label} · 本地 curl（两步，必须带图）`,txt:
+`# 1) 创建媒体容器（IG 发帖必须带图片/视频；需商业账号）
+curl -X POST "https://graph.facebook.com/v21.0/${uid}/media" -d "image_url=${img}&caption=${encodeURIComponent(gval("instagram","txt"))}&access_token=${tok}"
+# 2) 发布（<CREATION_ID> 换成上一步返回的 id）
+curl -X POST "https://graph.facebook.com/v21.0/${uid}/media_publish" -d "creation_id=<CREATION_ID>&access_token=${tok}"`};
+  }
+  if(p==="pinterest"){
+    const board=a.fields.board||"<BoardID>",tok=a.fields.tok||"<AccessToken>";
+    const img=gval("pinterest","image")||"<必须提供公开可访问的图片URL>";
+    return {t:`${label} · 本地 curl`,txt:
+`curl -X POST https://api.pinterest.com/v5/pins -H "Authorization: Bearer ${tok}" -H "Content-Type: application/json" -d '{"board_id":"${board}","title":${JSON.stringify(gval("pinterest","title"))},"description":${JSON.stringify(gval("pinterest","desc"))},"media_source":{"source_type":"image_url","url":"${img}"}}'`};
+  }
+  if(p==="medium"){
+    const tok=a.fields.tok||"<IntegrationToken>";
+    return {t:`${label} · 本地 curl（两步）`,txt:
+`# 1) 获取 userId
+curl -H "Authorization: Bearer ${tok}" https://api.medium.com/v1/me
+# 2) 创建草稿（{userId} 换成上一步结果；建议到 Medium 后台补 canonical 链接指向原文）
+curl -X POST https://api.medium.com/v1/users/{userId}/posts -H "Authorization: Bearer ${tok}" -H "Content-Type: application/json" -d '{"title":${JSON.stringify(gval("medium","title"))},"contentFormat":"html","content":${JSON.stringify(gval("medium","body"))},"publishStatus":"draft"}'`};
+  }
+  if(p==="reddit"){
+    const sr=(gval("reddit","sr")||"r/xxxxx").replace(/^r\//,"");
+    return {t:`${label} · 本地 curl（两步）`,txt:
+`# 1) 换取 token（需先在 reddit.com/prefs/apps 创建 script 应用）
+curl -u <ClientID>:<ClientSecret> -X POST https://www.reddit.com/api/v1/access_token -d "grant_type=password&username=<Reddit用户名>&password=<Reddit密码>"
+# 2) 发帖（<TOKEN> 换成上一步返回的 access_token）
+curl -X POST https://oauth.reddit.com/api/submit -A "oceanpost/0.1 (non-commercial)" -H "Authorization: Bearer <TOKEN>" -d "sr=${sr}&kind=self&title=${encodeURIComponent(gval("reddit","title"))}&text=${encodeURIComponent(gval("reddit","body"))}"`};
+  }
+  return null;
+}
+function guidanceFor(p){
+  const g={
+    threads:"Threads API 免费（每账号每天 250 帖），Meta App Review 通过后服务端直发；当前阶段用命令在本机执行。",
+    telegram:"Telegram Bot API 完全免费无审核：Bot 加入频道为管理员后，命令执行即真实发送。",
+    linkedin:"LinkedIn API 免费，需申请 w_member_social 权限并通过应用审核；命令在本机执行。",
+    facebook:"Facebook Page API 免费，需 Page Access Token；命令在本机执行即真实发帖。",
+    instagram:"Instagram 必须商业账号且发帖必须带图；先填图片链接，命令在本机执行。",
+    pinterest:"Pinterest API 免费；Pin 必须带图，先填图片链接，命令在本机执行。",
+    medium:"Medium API 免费；浏览器跨域受限，本地 curl 执行即真实创建草稿，服务端版可全自动。",
+    reddit:"Reddit 免费档仅限非商业用途；命令在本机终端执行即可真实发帖。"
+  };
+  return g[p]||"";
+}
+function buildPack(p,i,a){
+  const key=p+":"+i;
+  const actions=[{t:"元数据",txt:metaText(p)}];
+  const cmd=commandFor(p,a);
+  if(cmd)actions.push(cmd);
+  S.packs[key]={status:"ready",a,msg:guidanceFor(p),actions,time:new Date().toTimeString().slice(0,5)};
+  log(`${TGTS[p].name} · ${a.fields.label}：交付包已备妥`,"ok");
+  renderManifest();
+}
+function renderManifest(){
+  const has=Object.keys(S.packs).length>0;
+  $("mEmpty").style.display=has?"none":"";
+  $("mRows").style.display=has?"":"none";
+  $("mRows").innerHTML="";
+  const stampMap={transit:["transit","发运中","IN TRANSIT"],ok:["ok","已送达","DELIVERED"],ret:["ret","退件","RETURNED"],ready:["ready","已备妥","DELIVERY PACK"]};
+  for(const p of TGT_ORDER){
+    for(let i=0;i<(S.tgtAccts[p]||[]).length;i++){
+      const pack=S.packs[p+":"+i];if(!pack)continue;
+      const a=pack.a;
+      const [cls,zh,en]=stampMap[pack.status]||stampMap.ready;
+      const row=document.createElement("div");row.className="mrow";
+      row.innerHTML=`
+        <div class="stamp ${cls}">${zh}<span class="en">${en}</span></div>
+        <div class="mbody"><div class="t">${TGTS[p].name} · ${esc(a.fields.label||"账号"+(i+1))}</div>
+        <div class="msg ${pack.status==="ret"?"err":""}">${esc(pack.msg||"")}</div>
+        ${pack.url?`<div><a href="${esc(pack.url)}" target="_blank" rel="noopener">→ 打开发布内容</a></div>`:""}
+        <div class="tsh">更新于 ${pack.time}</div></div>
+        <div class="mact">${(pack.actions||[]).map((ac,j)=>`<button class="copy" data-act="${j}" data-key="${p}:${i}">${ac.t==="打开帖子"?"↗ 打开帖子":"复制"+esc(ac.t)}</button>`).join("")}
+        ${pack.status==="ret"&&TGTS[p].live?`<button class="retry" data-retry="${p}:${i}">↻ 重试</button>`:""}</div>`;
+      $("mRows").appendChild(row);
+    }
+  }
+  $("mRows").querySelectorAll(".copy").forEach(b=>b.onclick=()=>{
+    const ac=S.packs[b.dataset.key].actions[+b.dataset.act];
+    if(ac.t==="打开帖子")window.open(ac.txt,"_blank");else copyText(ac.txt);
+  });
+  $("mRows").querySelectorAll("[data-retry]").forEach(b=>b.onclick=()=>{
+    const [p,i]=b.dataset.retry.split(":");
+    const pp=+i;
+    if(p==="bluesky")publishBsky(p,pp,S.tgtAccts[p][pp]);
+    else if(p==="mastodon")publishMastodon(p,pp,S.tgtAccts[p][pp]);
+  });
+}
+function copyText(t){
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("已复制"))
+  .catch(()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("已复制");});
+}
+
+/* ================= 启动 ================= */
+renderSrcTabs();renderSrcAccts();updatePullPane();
+buildCards();renderTgtAccts();renderManifest();updateAll();renderItems();
+log("回流分发台就绪（v1.1 · 10 目标平台）。","sys");
+log("真实直发：Bluesky、Mastodon（开放协议，浏览器可发）。其余 8 平台交付包模式。","warn");
+</script>
+</body>
+</html>
